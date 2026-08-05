@@ -3,17 +3,27 @@
 
     // =========================================================
     // 1. КОНФИГУРАЦИЯ FIREBASE (опционально)
-    // =========================================================
+    // Import the functions you need from the SDKs you need
+    import { initializeApp } from "firebase/app";
+    import { getAnalytics } from "firebase/analytics";
+    // TODO: Add SDKs for Firebase products that you want to use
+    // https://firebase.google.com/docs/web/setup#available-libraries
+
+    // Your web app's Firebase configuration
+    // For Firebase JS SDK v7.20.0 and later, measurementId is optional
     const firebaseConfig = {
-        apiKey: "ВАШ_API_KEY",
-        authDomain: "ВАШ_PROJECT.firebaseapp.com",
-        databaseURL: "https://ВАШ_PROJECT-default-rtdb.firebaseio.com",
-        projectId: "ВАШ_PROJECT",
-        storageBucket: "ВАШ_PROJECT.appspot.com",
-        messagingSenderId: "ВАШ_SENDER_ID",
-        appId: "ВАШ_APP_ID"
+        apiKey: "AIzaSyDkK6yJe3LXd4-wHooN_sm2mnCckVQfBlI",
+        authDomain: "chip-and-dale-4d451.firebaseapp.com",
+        projectId: "chip-and-dale-4d451",
+        storageBucket: "chip-and-dale-4d451.firebasestorage.app",
+        messagingSenderId: "149027090149",
+        appId: "1:149027090149:web:c064ea962c5383a55bee0c",
+        measurementId: "G-DSR13F0YDV"
     };
 
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const analytics = getAnalytics(app);
     let firebaseInitialized = false;
     try {
         if (!firebase.apps || !firebase.apps.length) {
