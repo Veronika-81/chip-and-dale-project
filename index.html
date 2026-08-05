@@ -1,183 +1,318 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Чип и Дейл — Грузчики</title>
-    <!-- Подключаем внешние библиотеки -->
+    <!-- Leaflet -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <!-- Наши стили -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.css" />
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+    <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
-<div id="app">
-    <!-- ===== ЭКРАН ВХОДА (сплеш) ===== -->
-    <div id="splash" class="screen active">
-        <span class="chipmunk-spinner"><img src="лого.jpg"width='100' alt=""></span>
-        <h1>Чип & Дейл</h1>
-        <p>Команда грузчиков</p>
-        <button class="btn-enter" id="enterBtn">Войти</button>
-        <div style="margin-top:20px; font-size:0.8rem; opacity:0.7;">⚡ мобильная версия</div>
-    </div>
+    <div id="app">
 
-    <!-- ===== ГЛАВНЫЙ ЭКРАН ===== -->
-    <div id="main" class="screen">
-        <div class="header">
-            <h2><i class="fas fa-warehouse"></i> Грузчики</h2>
-            <div class="header-actions">
-                <button id="logoutBtn" title="Выйти"><i class="fas fa-sign-out-alt"></i></button>
+        <!-- ===== ЭКРАН ВХОДА (сплеш) ===== -->
+        <div id="splash" class="screen active">
+            <span class="chipmunk-spinner"><img src="лого.png" width="150" alt=""></span>
+            <h1>Чип &amp; Дейл</h1>
+            <p>Команда грузчиков и водителей</p>
+            <div class="sound-toggle" id="soundToggle">
+                <i class="fas fa-volume-up"></i>
+            </div>
+            <div class="login-form">
+                <input type="text" id="loginName" placeholder="Ваше имя" autocomplete="off" />
+                <div class="login-error" id="loginError"></div>
+                <button class="btn-login sound-enabled" id="loginBtn">Войти</button>
+                <div style="margin-top:10px; font-size:0.7rem; opacity:0.6;"><img src="берём заказ.jpg" width="150"
+                        alt=""></div>
+            </div>
+            <div style="margin-top:20px; font-size:0.8rem; opacity:0.7;">⚡ мобильная версия</div>
+        </div>
+
+        <!-- ===== ГЛАВНЫЙ ЭКРАН ===== -->
+        <div id="main" class="screen">
+            <div class="header">
+                <h2>
+                    <i class="fas fa-warehouse"></i>
+                    <span id="greeting">Грузчики</span>
+                    <span id="userGroup" style="font-size:0.7rem; color:#3d7a3d; margin-left:8px;"></span>
+                </h2>
+                <div class="header-actions">
+                    <button class="sound-enabled" id="logoutBtn" title="Выйти"><i
+                            class="fas fa-sign-out-alt"></i></button>
+                </div>
+            </div>
+            <div class="grid-menu" id="mainMenu">
+                <!-- Кнопки чатов -->
+                <div class="menu-btn sound-enabled" data-screen="groupChat"><i class="fas fa-comments"></i> Общий чат
+                </div>
+                <div class="menu-btn sound-enabled" data-screen="chatChipDale"><i class="fas fa-user"></i> Чип и Дейл
+                </div>
+                <div class="menu-btn sound-enabled" data-screen="chatSquirrel"><i class="fas fa-users"></i> Бурундуки
+                </div>
+                <!-- Другие функции -->
+                <div class="menu-btn sound-enabled" data-screen="mapScreen"><i class="fas fa-map-marked-alt"></i> Карта
+                </div>
+                <div class="menu-btn sound-enabled" data-screen="callScreen"><i class="fas fa-phone-alt"></i> Звонок
+                    диспетчеру</div>
+                <div class="menu-btn sound-enabled" data-screen="photoScreen"><i class="fas fa-camera"></i> Фото</div>
+                <div class="menu-btn sound-enabled" data-screen="melodyScreen"><i class="fas fa-music"></i> Мелодии
+                </div>
+                <div class="menu-btn sound-enabled" data-screen="emojiScreen"><i class="fas fa-smile-wink"></i> Эмодзи
+                </div>
+                <!-- Админские кнопки -->
+                <div class="menu-btn sound-enabled admin-only" data-screen="adminPanel"><i class="fas fa-user-cog"></i>
+                    Админ</div>
+                <div class="menu-btn sound-enabled admin-only" data-screen="orders"><i
+                        class="fas fa-clipboard-list"></i> Заказы</div>
+            </div>
+            <div style="background:#d4e8d4; border-radius:20px; padding:8px 12px; margin:6px 0 12px;">
+                <span style="font-weight:600; color:#1d3a1d;"><i class="fas fa-comment-dots"></i> Последнее в общем
+                    чате</span>
+                <div id="quickPreview"
+                    style="font-size:0.85rem; color:#1f3f1f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+                    Нет сообщений</div>
+            </div>
+            <div id="map-container" style="height:140px; min-height:120px;">
+                <div id="miniMap" style="height:100%; width:100%;"></div>
             </div>
         </div>
 
-        <!-- Меню-сетка -->
-        <div class="grid-menu" id="mainMenu">
-            <div class="menu-btn admin-btn" data-screen="adminPanel" id="adminMenuBtn"><i class="fas fa-user-cog"></i> Админ</div>
-            <div class="menu-btn" data-screen="chipChat"><i class="fas fa-user"></i> Чип</div>
-            <div class="menu-btn" data-screen="daleChat"><i class="fas fa-user"></i> Дейл</div>
-            <div class="menu-btn" data-screen="squirrelChat"><i class="fas fa-users"></i> Бурундуки</div>
-            <div class="menu-btn" data-screen="smokeChat"><i class="fas fa-smoking"></i> Курилка</div>
-            <div class="menu-btn" data-screen="orders"><i class="fas fa-clipboard-list"></i> Заказы</div>
-            <div class="menu-btn" data-screen="mapScreen"><i class="fas fa-map-marked-alt"></i> Карта</div>
-            <div class="menu-btn" data-screen="callScreen"><i class="fas fa-phone-alt"></i> Звонки</div>
-            <div class="menu-btn" data-screen="photoScreen"><i class="fas fa-camera"></i> Фото</div>
-            <div class="menu-btn" data-screen="melodyScreen"><i class="fas fa-music"></i> Мелодии</div>
-            <div class="menu-btn" data-screen="emojiScreen"><i class="fas fa-smile-wink"></i> Эмодзи</div>
-        </div>
-
-        <!-- Быстрый просмотр чата -->
-        <div style="background:#d4e8d4; border-radius:20px; padding:8px 12px; margin: 6px 0 12px;">
-            <span style="font-weight:600; color:#1d3a1d;"><i class="fas fa-comment-dots"></i> Последнее в Курилке</span>
-            <div id="quickPreview" style="font-size:0.85rem; color:#1f3f1f; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Нет сообщений</div>
-        </div>
-
-        <!-- Мини-карта (Казань) -->
-        <div id="map-container" style="height:140px; min-height:120px;">
-            <div id="miniMap" style="height:100%; width:100%;"></div>
-        </div>
-    </div>
-
-    <!-- ===== ЭКРАН ЧАТА (универсальный) ===== -->
-    <div id="chatScreen" class="screen">
-        <button class="back-btn" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
-        <div style="display:flex; justify-content:space-between; align-items:center;">
-            <h3 id="chatTitle" style="color:#1d3a1d;">Чат</h3>
-            <span class="green-badge" id="chatBadge">Группа</span>
-        </div>
-        <div class="chat-box" id="chatMessages"></div>
-        <div class="emoji-picker" id="emojiPicker">
-            <span>🐿️</span><span>📦</span><span>🚚</span><span>💪</span><span>👍</span><span>😎</span>
-            <span>🤙</span><span>🛠️</span><span>🧰</span><span>📌</span><span>🔥</span><span>☕</span>
-        </div>
-        <div class="chat-input-row">
-            <input type="text" id="chatInput" placeholder="Сообщение...">
-            <button id="sendMsgBtn"><i class="fas fa-paper-plane"></i> Отпр.</button>
-        </div>
-        <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="menu-btn" style="flex:1; padding:6px;" id="callBtnChat"><i class="fas fa-phone"></i> Позвонить</button>
-            <button class="menu-btn" style="flex:1; padding:6px;" id="photoBtnChat"><i class="fas fa-image"></i> Фото</button>
-        </div>
-    </div>
-
-    <!-- ===== АДМИНКА ===== -->
-    <div id="adminPanel" class="screen">
-        <button class="back-btn" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
-        <h3 style="color:#1d3a1d;"><i class="fas fa-user-cog"></i> Админ-панель</h3>
-        <div class="admin-panel">
-            <h4>Участники группы</h4>
-            <ul class="member-list" id="memberList"></ul>
-            <div class="add-member">
-                <input type="text" id="newMemberName" placeholder="Имя участника">
-                <button id="addMemberBtn">Добавить</button>
+        <!-- ===== ОБЩИЙ ЧАТ ===== -->
+        <div id="groupChat" class="screen chat-screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;">Общий чат</h3>
+            <div class="chat-box" id="groupChatMessages"></div>
+            <div class="emoji-picker" id="emojiPicker"></div>
+            <div class="chat-input-row">
+                <input type="text" id="groupChatInput" placeholder="Сообщение..." />
+                <button class="voice-btn sound-enabled" id="voiceRecordBtn" title="Записать голосовое"><i
+                        class="fas fa-microphone"></i></button>
+                <button class="sound-enabled" id="sendGroupMsgBtn"><i class="fas fa-paper-plane"></i> Отпр.</button>
             </div>
-            <p style="font-size:0.75rem; color:#3d5a3d; margin-top:10px;">* Удаление — кнопка справа</p>
+            <div style="margin-top:8px; display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="menu-btn sound-enabled" style="flex:1; padding:6px;" id="callBtnChat"><i
+                        class="fas fa-phone"></i> Позвонить диспетчеру</button>
+                <button class="menu-btn sound-enabled" style="flex:1; padding:6px;" id="photoBtnChat"><i
+                        class="fas fa-image"></i> Фото</button>
+            </div>
         </div>
-    </div>
 
-    <!-- ===== ЗАКАЗЫ ===== -->
-    <div id="orders" class="screen">
-        <button class="back-btn" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
-        <h3 style="color:#1d3a1d;"><i class="fas fa-clipboard-list"></i> Заказы</h3>
-        <div id="orderList">
-            <div class="order-item"><strong>📦 Заказ #124</strong> — 5 коробок, ул. Лесная 12 <span style="float:right;">✅</span></div>
-            <div class="order-item"><strong>📦 Заказ #127</strong> — 2 паллеты, пр. Мира 8 <span style="float:right;">⏳</span></div>
-            <div class="order-item"><strong>📦 Заказ #130</strong> — 12 мешков, ул. Дубовая 3 <span style="float:right;">🚚</span></div>
-            <div class="order-item"><strong>📦 Заказ #133</strong> — 1 контейнер, пер. Грузовой 5 <span style="float:right;">🔄</span></div>
+        <!-- ===== ЧАТ "ЧИП И ДЕЙЛ" ===== -->
+        <div id="chatChipDale" class="screen chat-screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;">Чат Чипа и Дейла</h3>
+            <div class="chat-box" id="chatChipDaleMessages"></div>
+            <div class="emoji-picker" id="emojiPickerChipDale"></div>
+            <div class="chat-input-row">
+                <input type="text" id="chatChipDaleInput" placeholder="Сообщение..." />
+                <button class="voice-btn sound-enabled" data-target="chatChipDale"><i
+                        class="fas fa-microphone"></i></button>
+                <button class="sound-enabled" id="sendChipDaleMsgBtn"><i class="fas fa-paper-plane"></i> Отпр.</button>
+            </div>
         </div>
-    </div>
 
-    <!-- ===== КАРТА (полная) ===== -->
-    <div id="mapScreen" class="screen">
-        <button class="back-btn" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
-        <h3 style="color:#1d3a1d;"><i class="fas fa-map-marked-alt"></i> Карта Казани</h3>
-        <div id="map-container" style="flex:1; min-height:350px;">
-            <div id="fullMap" style="height:100%; width:100%;"></div>
+        <!-- ===== ЧАТ БУРУНДУКОВ ===== -->
+        <div id="chatSquirrel" class="screen chat-screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;">Чат Бурундуков</h3>
+            <div class="chat-box" id="chatSquirrelMessages"></div>
+            <div class="emoji-picker" id="emojiPickerSquirrel"></div>
+            <div class="chat-input-row">
+                <input type="text" id="chatSquirrelInput" placeholder="Сообщение..." />
+                <button class="voice-btn sound-enabled" data-target="chatSquirrel"><i
+                        class="fas fa-microphone"></i></button>
+                <button class="sound-enabled" id="sendSquirrelMsgBtn"><i class="fas fa-paper-plane"></i> Отпр.</button>
+            </div>
         </div>
-    </div>
 
-    <!-- ===== ЗВОНКИ ===== -->
-    <div id="callScreen" class="screen">
-        <button class="back-btn" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
-        <h3 style="color:#1d3a1d;"><i class="fas fa-phone-alt"></i> Звонки</h3>
-        <div style="background:#d1e8d1; border-radius:30px; padding:20px; text-align:center; margin-top:10px;">
-            <div style="font-size:4rem;">📞</div>
-            <p style="font-weight:600;">Вызов диспетчера</p>
-            <button style="background:#2d7a2d; border:none; color:white; padding:14px 40px; border-radius:60px; font-size:1.2rem; margin:12px 0;" id="callNowBtn"><i class="fas fa-phone"></i> Позвонить</button>
-            <p style="font-size:0.8rem; opacity:0.7;">(симуляция вызова)</p>
-        </div>
-        <div style="margin-top:12px;">
-            <p><i class="fas fa-user"></i> Чип: <span style="color:#1d6b1d;">онлайн</span></p>
-            <p><i class="fas fa-user"></i> Дейл: <span style="color:#1d6b1d;">онлайн</span></p>
-            <p><i class="fas fa-user"></i> Бурундук Сэм: <span style="color:#9e9e9e;">недоступен</span></p>
-        </div>
-    </div>
+        <!-- ===== АДМИН-ПАНЕЛЬ ===== -->
+        <div id="adminPanel" class="screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;"><i class="fas fa-user-cog"></i> Админ-панель</h3>
+            <div class="admin-panel">
+                <h4>Участники (всего: <span id="memberCount">0</span>)</h4>
+                <ul class="member-list" id="memberList"></ul>
+                <div class="add-member">
+                    <input type="text" id="newMemberName" placeholder="Имя нового грузчика" style="flex:1;" />
+                    <select id="newMemberGroup"
+                        style="padding:8px 14px; border-radius:40px; border:1px solid #5f8f5f; outline:none;">
+                        <option value="common">🗣️ Общий</option>
+                        <option value="chip_dale">🐿️ Чип и Дейл</option>
+                        <option value="squirrel">🐿️🐿️🐿️ Бурундуки</option>
+                    </select>
+                    <button class="sound-enabled" id="addMemberBtn">Добавить</button>
+                </div>
 
-    <!-- ===== ФОТО ===== -->
-    <div id="photoScreen" class="screen">
-        <button class="back-btn" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
-        <h3 style="color:#1d3a1d;"><i class="fas fa-camera"></i> Фото</h3>
-        <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
-            <i class="fas fa-cloud-upload-alt" style="font-size:2.5rem; color:#2d6b2d;"></i>
-            <p>Нажмите, чтобы выбрать фото</p>
-            <input type="file" id="photoInput" accept="image/*">
-        </div>
-        <div id="photoPreview" class="photo-preview"></div>
-        <button id="sendPhotoBtn" style="background:#2d7a2d; border:none; color:white; padding:12px; border-radius:60px; width:100%; margin-top:8px;">Отправить фото в Курилку</button>
-    </div>
+                <!-- Блок экстренного вызова -->
+                <div style="margin-top:20px; border-top:2px solid #8aaa8a; padding-top:16px;">
+                    <h4 style="color:#b33c3c;"><i class="fas fa-bell"></i> Экстренный вызов</h4>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                        <select id="emergencyGroup"
+                            style="padding:8px 14px; border-radius:40px; border:1px solid #5f8f5f; outline:none; flex:1;">
+                            <option value="all">📢 Все группы</option>
+                            <option value="common">🗣️ Общий чат</option>
+                            <option value="chip_dale">🐿️ Чип и Дейл</option>
+                            <option value="squirrel">🐿️🐿️🐿️ Бурундуки</option>
+                        </select>
+                        <button class="sound-enabled" id="emergencyCallBtn"
+                            style="background:#b33c3c; border:none; color:white; padding:8px 20px; border-radius:40px; cursor:pointer; font-weight:bold;">
+                            <i class="fas fa-phone"></i> Позвонить всем
+                        </button>
+                    </div>
+                    <p style="font-size:0.7rem; color:#3d5a3d; margin-top:6px;">Отправит уведомление и звонок всем
+                        участникам выбранной группы.</p>
+                </div>
 
-    <!-- ===== МЕЛОДИИ ===== -->
-    <div id="melodyScreen" class="screen">
-        <button class="back-btn" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
-        <h3 style="color:#1d3a1d;"><i class="fas fa-music"></i> Мелодии</h3>
-        <div class="melody-list">
-            <div class="melody-item"><span>🎵 Весёлый грузчик</span> <button data-melody="1">Слушать</button></div>
-            <div class="melody-item"><span>🎵 Чип и Дейл (тема)</span> <button data-melody="2">Слушать</button></div>
-            <div class="melody-item"><span>🎵 Рабочий ритм</span> <button data-melody="3">Слушать</button></div>
-            <div class="melody-item"><span>🎵 Спокойный вечер</span> <button data-melody="4">Слушать</button></div>
+                <p style="font-size:0.75rem; color:#3d5a3d; margin-top:10px;">* Выберите группу для нового участника.
+                    Красный — удалить, жёлтый — заблокировать, зелёный — разблокировать.</p>
+            </div>
         </div>
-        <div style="margin-top:12px; background:#d4e8d4; border-radius:30px; padding:12px;">
-            <p><i class="fas fa-play"></i> Сейчас играет: <span id="currentMelody">—</span></p>
-            <audio id="melodyPlayer" controls style="width:100%; margin-top:6px;"></audio>
-        </div>
-    </div>
 
-    <!-- ===== ЭМОДЗИ ===== -->
-    <div id="emojiScreen" class="screen">
-        <button class="back-btn" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
-        <h3 style="color:#1d3a1d;"><i class="fas fa-smile-wink"></i> Эмодзи грузчиков</h3>
-        <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:18px; padding:20px 0; font-size:3rem; text-align:center;">
-            <span>🐿️</span><span>📦</span><span>🚚</span><span>💪</span>
-            <span>🛠️</span><span>🧰</span><span>📌</span><span>🔥</span>
-            <span>☕</span><span>🤙</span><span>👍</span><span>😎</span>
-            <span>📞</span><span>📋</span><span>⏳</span><span>✅</span>
+        <!-- ===== ЗАКАЗЫ (только админ) ===== -->
+        <div id="orders" class="screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;"><i class="fas fa-clipboard-list"></i> Заказы</h3>
+            <div id="orderList"></div>
+            <div style="margin-top:12px; display:flex; gap:8px;">
+                <input type="text" id="newOrderDesc" placeholder="Описание заказа"
+                    style="flex:1; padding:8px 14px; border-radius:40px; border:1px solid #5f8f5f; outline:none;" />
+                <button class="sound-enabled" id="addOrderBtn"
+                    style="background:#2d7a2d; border:none; color:white; padding:8px 20px; border-radius:40px; cursor:pointer;">Добавить</button>
+            </div>
         </div>
-        <p style="text-align:center; color:#1d4a1d;">Нажми на любой эмодзи, чтобы скопировать</p>
-    </div>
-</div>
 
-<!-- Подключаем Leaflet JS -->
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<!-- Наш скрипт -->
-<script src="script.js"></script>
+        <!-- ===== КАРТА С ГЕОЛОКАЦИЕЙ ===== -->
+        <div id="mapScreen" class="screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;"><i class="fas fa-map-marked-alt"></i> Карта Казани</h3>
+            <div
+                style="background:#d4e8d4; border-radius:20px; padding:10px 14px; margin-bottom:10px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <input type="text" id="routeAddress" placeholder="Введите адрес"
+                    style="flex:1; min-width:150px; padding:10px 14px; border-radius:40px; border:1px solid #5f8f5f; outline:none; background:white;" />
+                <button class="sound-enabled" id="buildRouteBtn"
+                    style="background:#2d7a2d; border:none; color:white; padding:10px 22px; border-radius:40px; font-weight:bold; cursor:pointer;"><i
+                        class="fas fa-route"></i> Маршрут</button>
+                <button class="sound-enabled" id="clearRouteBtn"
+                    style="background:#a05a2d; border:none; color:white; padding:10px 18px; border-radius:40px; cursor:pointer;"><i
+                        class="fas fa-times"></i></button>
+                <button class="sound-enabled" id="locateBtn"
+                    style="background:#2b6b2b; border:none; color:white; padding:10px 18px; border-radius:40px; cursor:pointer; display:flex; align-items:center; gap:6px;">
+                    <i class="fas fa-location-dot"></i> Моё местоположение
+                </button>
+            </div>
+            <div id="map-container" style="flex:1; min-height:350px;">
+                <div id="fullMap" style="height:100%; width:100%;"></div>
+            </div>
+            <div id="routeInstructions">
+                <p style="font-weight:600;"><i class="fas fa-directions"></i> Инструкции:</p>
+                <div id="instructionsContent"></div>
+            </div>
+        </div>
+
+        <!-- ===== ЗВОНОК ДИСПЕТЧЕРУ ===== -->
+        <div id="callScreen" class="screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;"><i class="fas fa-phone-alt"></i> Звонок диспетчеру</h3>
+            <div style="background:#d1e8d1; border-radius:30px; padding:20px; text-align:center; margin-top:10px;">
+                <div style="font-size:4rem;">📞</div>
+                <p style="font-weight:600;">Вызов диспетчера (Админ)</p>
+                <button class="sound-enabled" id="callNowBtn"
+                    style="background:#2d7a2d; border:none; color:white; padding:14px 40px; border-radius:60px; font-size:1.2rem; margin:12px 0;"><i
+                        class="fas fa-phone"></i> Позвонить</button>
+                <p style="font-size:0.8rem; opacity:0.7;">(симуляция вызова)</p>
+            </div>
+
+            <!-- Блок экстренного вызова для админа (на экране звонка) -->
+            <div id="adminCallSection"
+                style="display:none; margin-top:16px; background:#f5e7c8; border-radius:24px; padding:16px; border:2px solid #b8860b;">
+                <h4 style="color:#5a3e00;"><i class="fas fa-bullhorn"></i> Экстренный вызов</h4>
+                <p style="font-size:0.9rem;">Позвонить всем участникам группы:</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
+                    <select id="emergencyGroupCall"
+                        style="flex:1; padding:8px 14px; border-radius:40px; border:1px solid #5f8f5f; outline:none;">
+                        <option value="all">📢 Все группы</option>
+                        <option value="common">🗣️ Общий чат</option>
+                        <option value="chip_dale">🐿️ Чип и Дейл</option>
+                        <option value="squirrel">🐿️🐿️🐿️ Бурундуки</option>
+                    </select>
+                    <button class="sound-enabled" id="emergencyCallBtn2"
+                        style="background:#b33c3c; border:none; color:white; padding:8px 20px; border-radius:40px; cursor:pointer; font-weight:bold;">
+                        <i class="fas fa-phone"></i> Позвонить всем
+                    </button>
+                </div>
+            </div>
+
+            <div style="margin-top:12px;">
+                <p><i class="fas fa-user-shield"></i> Диспетчер: <span style="color:#1d6b1d;">доступен</span></p>
+                <p><i class="fas fa-info-circle"></i> Звонок поступает только администратору.</p>
+            </div>
+        </div>
+
+        <!-- ===== ФОТО ===== -->
+        <div id="photoScreen" class="screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;"><i class="fas fa-camera"></i> Фото</h3>
+            <div class="photo-upload" onclick="document.getElementById('photoInput').click()">
+                <i class="fas fa-cloud-upload-alt" style="font-size:2.5rem; color:#2d6b2d;"></i>
+                <p>Нажмите, чтобы выбрать фото</p>
+                <input type="file" id="photoInput" accept="image/*" />
+            </div>
+            <div id="photoPreview" class="photo-preview"></div>
+            <button class="sound-enabled" id="sendPhotoBtn"
+                style="background:#2d7a2d; border:none; color:white; padding:12px; border-radius:60px; width:100%; margin-top:8px;">Отправить
+                фото в общий чат</button>
+        </div>
+
+        <!-- ===== МЕЛОДИИ ===== -->
+        <div id="melodyScreen" class="screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;"><i class="fas fa-music"></i> Мелодии</h3>
+            <div class="melody-list" id="melodyList">
+                <!-- Список мелодий будет строиться динамически -->
+            </div>
+            <!-- Блок для загрузки своей мелодии -->
+            <div
+                style="margin-top:12px; background:#d4e8d4; border-radius:30px; padding:12px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                <input type="file" id="customMelodyInput" accept="audio/*"
+                    style="flex:1; padding:6px; border-radius:40px; border:1px solid #5f8f5f; background:white;">
+                <button class="sound-enabled" id="addCustomMelodyBtn"
+                    style="background:#2d7a2d; border:none; color:white; padding:8px 20px; border-radius:40px; cursor:pointer;">
+                    <i class="fas fa-plus"></i> Добавить свою
+                </button>
+            </div>
+            <div style="margin-top:12px; background:#d4e8d4; border-radius:30px; padding:12px;">
+                <p><i class="fas fa-play"></i> Сейчас играет: <span id="currentMelody">—</span></p>
+                <audio id="melodyPlayer" controls style="width:100%; margin-top:6px;"></audio>
+            </div>
+        </div>
+
+        <!-- ===== ЭМОДЗИ (галерея) ===== -->
+        <div id="emojiScreen" class="screen">
+            <button class="back-btn sound-enabled" data-back="main"><i class="fas fa-chevron-left"></i> Назад</button>
+            <h3 style="color:#1d3a1d;"><i class="fas fa-smile-wink"></i> Эмодзи грузчиков</h3>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:18px; padding:20px 0; text-align:center;"
+                id="emojiGrid"></div>
+            <p style="text-align:center; color:#1d4a1d;">Нажми на эмодзи, чтобы скопировать символ</p>
+        </div>
+
+    </div><!-- /app -->
+
+    <!-- ===== ПОДКЛЮЧЕНИЕ БИБЛИОТЕК ===== -->
+    <!-- Firebase (опционально) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-messaging-compat.js"></script>
+    <!-- Leaflet -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet-routing-machine@3.2.12/dist/leaflet-routing-machine.js"></script>
+    <script src="https://unpkg.com/leaflet-control-geocoder@2.4.0/dist/Control.Geocoder.js"></script>
+    <script src="script.js"></script>
 </body>
+
 </html>

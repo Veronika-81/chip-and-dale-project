@@ -1,11 +1,9 @@
-/* ----- ОБЩИЕ СТИЛИ ----- */
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
     font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
 }
-
 body {
     background: #1e2e1e;
     display: flex;
@@ -15,7 +13,6 @@ body {
     margin: 0;
     padding: 12px;
 }
-
 #app {
     max-width: 420px;
     width: 100%;
@@ -24,12 +21,10 @@ body {
     border-radius: 36px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     overflow: hidden;
-    position: relative;
     display: flex;
     flex-direction: column;
     border: 2px solid #2b4f2b;
 }
-
 .screen {
     display: none;
     flex-direction: column;
@@ -40,15 +35,12 @@ body {
     padding: 16px 14px;
     scroll-behavior: smooth;
 }
-.screen.active {
-    display: flex;
-}
-
+.screen.active { display: flex; }
 .screen::-webkit-scrollbar { width: 4px; }
 .screen::-webkit-scrollbar-track { background: #c0d6c0; border-radius: 8px; }
 .screen::-webkit-scrollbar-thumb { background: #2b6b2b; border-radius: 8px; }
 
-/* ----- ЭКРАН ВХОДА ----- */
+/* Splash */
 #splash {
     justify-content: center;
     align-items: center;
@@ -56,6 +48,7 @@ body {
     color: #f0f9f0;
     text-align: center;
     padding: 30px;
+    position: relative;
 }
 .chipmunk-spinner {
     font-size: 90px;
@@ -80,26 +73,66 @@ body {
     opacity: 0.9;
     margin: 12px 0 24px;
 }
-.btn-enter {
+.sound-toggle {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    font-size: 1.8rem;
+    color: #b3ffb3;
+    cursor: pointer;
+    background: rgba(0,0,0,0.3);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+    border: 2px solid rgba(255,255,255,0.2);
+}
+.sound-toggle:active { transform: scale(0.9); background: rgba(0,0,0,0.5); }
+.sound-toggle i { pointer-events: none; }
+.login-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-width: 280px;
+    margin-top: 10px;
+}
+.login-form input {
+    padding: 14px 18px;
+    border-radius: 40px;
+    border: none;
+    font-size: 1rem;
+    outline: none;
+    background: #f0f9f0;
+    color: #1d3a1d;
+}
+.login-form .login-error {
+    color: #ffb3b3;
+    font-size: 0.9rem;
+    text-align: center;
+    min-height: 1.5em;
+}
+.login-form .btn-login {
     background: #7cb37c;
     border: none;
     color: #0f2a0f;
-    padding: 16px 44px;
+    padding: 14px;
     border-radius: 60px;
-    font-size: 1.4rem;
+    font-size: 1.2rem;
     font-weight: bold;
-    box-shadow: 0 8px 0 #1f3f1f;
+    box-shadow: 0 6px 0 #1f3f1f;
     transition: 0.1s ease;
     cursor: pointer;
-    width: 80%;
-    max-width: 240px;
 }
-.btn-enter:active {
-    transform: translateY(6px);
+.login-form .btn-login:active {
+    transform: translateY(4px);
     box-shadow: 0 2px 0 #1f3f1f;
 }
 
-/* ----- ШАПКА ----- */
+/* Header */
 .header {
     display: flex;
     justify-content: space-between;
@@ -115,13 +148,8 @@ body {
     align-items: center;
     gap: 8px;
 }
-.header h2 i {
-    color: #3d7a3d;
-}
-.header-actions {
-    display: flex;
-    gap: 8px;
-}
+.header h2 i { color: #3d7a3d; }
+.header-actions { display: flex; gap: 8px; }
 .header-actions button {
     background: transparent;
     border: none;
@@ -131,48 +159,41 @@ body {
     padding: 4px 8px;
 }
 
-/* ----- МЕНЮ-СЕТКА ----- */
+/* Grid menu */
 .grid-menu {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
     margin: 12px 0 18px;
 }
 .grid-menu .menu-btn {
     background: #d4e8d4;
     border: 2px solid #3b733b;
     border-radius: 20px;
-    padding: 18px 6px;
+    padding: 14px 4px;
     text-align: center;
     font-weight: 600;
     color: #1b3a1b;
     box-shadow: 0 4px 0 #2b572b;
     transition: 0.08s linear;
     cursor: pointer;
-    font-size: 0.85rem;
+    font-size: 0.75rem;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
 }
 .grid-menu .menu-btn i {
-    font-size: 2rem;
+    font-size: 1.6rem;
     color: #2b682b;
 }
 .grid-menu .menu-btn:active {
     transform: translateY(4px);
     box-shadow: 0 0px 0 #2b572b;
 }
-.grid-menu .menu-btn.admin-btn {
-    border-color: #b8860b;
-    background: #f5e7c8;
-    color: #5a3e00;
-}
-.grid-menu .menu-btn.admin-btn i {
-    color: #b8860b;
-}
+.grid-menu .menu-btn.admin-only { display: none; }
 
-/* ----- КАРТА ----- */
+/* Карта */
 #map-container {
     flex: 1;
     min-height: 300px;
@@ -182,12 +203,8 @@ body {
     margin: 8px 0 12px;
     background: #b6d7b6;
 }
-#map {
-    height: 100%;
-    width: 100%;
-}
 
-/* ----- ЧАТ ----- */
+/* Чат */
 .chat-box {
     flex: 1;
     background: #f4fcf4;
@@ -251,34 +268,25 @@ body {
     font-weight: bold;
     cursor: pointer;
 }
-.chat-input-row button:active {
-    background: #1a561a;
-}
+.chat-input-row button:active { background: #1a561a; }
 .emoji-picker {
     display: flex;
-    gap: 10px;
+    gap: 6px;
     flex-wrap: wrap;
     padding: 6px 0;
-    font-size: 1.6rem;
 }
-.emoji-picker span {
+.emoji-picker img {
     cursor: pointer;
     transition: 0.1s;
 }
-.emoji-picker span:active {
-    transform: scale(1.3);
-}
+.emoji-picker img:active { transform: scale(1.2); }
 
-/* ----- АДМИНКА ----- */
+/* Админка */
 .admin-panel {
     background: #e6f0e6;
     border-radius: 24px;
     padding: 16px;
     border: 2px solid #8aaa8a;
-}
-.admin-panel h3 {
-    color: #1d3a1d;
-    margin-bottom: 8px;
 }
 .admin-panel .member-list {
     list-style: none;
@@ -291,24 +299,44 @@ body {
     border-radius: 40px;
     display: flex;
     justify-content: space-between;
+    align-items: center;
     margin-bottom: 6px;
     border: 1px solid #7aa07a;
 }
+.admin-panel .member-list li .actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.admin-panel .member-list li .group-select {
+    padding: 2px 6px;
+    border-radius: 20px;
+    border: 1px solid #5f8f5f;
+    background: white;
+    font-size: 0.75rem;
+}
 .admin-panel .member-list li button {
-    background: #b33c3c;
     border: none;
     color: white;
     border-radius: 30px;
-    padding: 2px 16px;
+    padding: 2px 14px;
     cursor: pointer;
+    font-size: 0.75rem;
 }
+.admin-panel .member-list li .btn-delete { background: #b33c3c; }
+.admin-panel .member-list li .btn-block { background: #b8860b; }
+.admin-panel .member-list li .btn-unblock { background: #2d7a2d; }
 .admin-panel .add-member {
     display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     margin-top: 10px;
 }
 .admin-panel .add-member input {
     flex: 1;
+    min-width: 120px;
+    padding: 8px 14px;
+    border-radius: 40px;
+    border: 1px solid #5f8f5f;
+    outline: none;
+}
+.admin-panel .add-member select {
     padding: 8px 14px;
     border-radius: 40px;
     border: 1px solid #5f8f5f;
@@ -321,9 +349,10 @@ body {
     padding: 8px 20px;
     border-radius: 40px;
     font-weight: bold;
+    cursor: pointer;
 }
 
-/* ----- ЗАКАЗЫ ----- */
+/* Заказы */
 .order-item {
     background: #f0faf0;
     border-left: 8px solid #2d7a2d;
@@ -332,11 +361,23 @@ body {
     margin-bottom: 10px;
     box-shadow: 0 2px 6px rgba(0,40,0,0.1);
 }
-.order-item strong {
-    color: #1d4a1d;
+.order-item strong { color: #1d4a1d; }
+.order-item .order-actions {
+    margin-top: 6px;
+    display: flex;
+    gap: 8px;
+}
+.order-item .order-actions button {
+    background: #2d7a2d;
+    border: none;
+    color: white;
+    padding: 4px 14px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 0.8rem;
 }
 
-/* ----- МЕЛОДИИ ----- */
+/* Мелодии */
 .melody-list {
     display: flex;
     flex-direction: column;
@@ -361,7 +402,7 @@ body {
     cursor: pointer;
 }
 
-/* ----- ФОТО ----- */
+/* Фото */
 .photo-upload {
     background: #d8edd8;
     border-radius: 30px;
@@ -370,9 +411,7 @@ body {
     border: 2px dashed #397339;
     margin: 12px 0;
 }
-.photo-upload input {
-    display: none;
-}
+.photo-upload input { display: none; }
 .photo-preview img {
     max-width: 100%;
     border-radius: 16px;
@@ -380,7 +419,34 @@ body {
     border: 2px solid #2b642b;
 }
 
-/* ----- ОБЩЕЕ ----- */
+/* Маршрут */
+#mapScreen input[type="text"] {
+    background: white;
+    padding: 10px 14px;
+    border-radius: 40px;
+    border: 1px solid #5f8f5f;
+    outline: none;
+    font-size: 0.95rem;
+    flex: 1;
+}
+#routeInstructions {
+    display: none;
+    background: #f0faf0;
+    border-radius: 16px;
+    padding: 8px 12px;
+    margin-top: 8px;
+    max-height: 120px;
+    overflow-y: auto;
+    font-size: 0.85rem;
+    border: 1px solid #8aaa8a;
+}
+#routeInstructions.show { display: block; }
+.instruction-step {
+    padding: 2px 0;
+    border-bottom: 1px dashed #b5d3b5;
+}
+
+/* Общее */
 .back-btn {
     background: transparent;
     border: none;
@@ -402,6 +468,11 @@ body {
 @media (max-width: 440px) {
     #app { height: 95vh; border-radius: 24px; }
     .grid-menu { gap: 8px; }
-    .grid-menu .menu-btn { padding: 12px 4px; font-size: 0.75rem; }
-    .grid-menu .menu-btn i { font-size: 1.6rem; }
+    .grid-menu .menu-btn { padding: 10px 2px; font-size: 0.65rem; }
+    .grid-menu .menu-btn i { font-size: 1.4rem; }
+    .sound-toggle { top: 12px; right: 12px; font-size: 1.4rem; width: 40px; height: 40px; }
+}
+
+.admin-panel .member-list li .btn-call {
+    background: #2d7a2d !important;
 }
